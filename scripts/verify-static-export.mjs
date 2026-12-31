@@ -60,7 +60,13 @@ function checkCanonical(document, url) {
 }
 checkCanonical(home, `${siteBase}/`);
 checkCanonical(enHome, `${siteBase}/en/`);
-const sitemap = new JSDOM(fs.readFileSync("out/sitemap.xml", "utf8"), {
+const sitemapXml = fs.readFileSync("out/sitemap.xml");
+assert.deepEqual(
+  fs.readFileSync("out/sitemap-blog.xml"),
+  sitemapXml,
+  "sitemap-blog.xml must match sitemap.xml byte for byte",
+);
+const sitemap = new JSDOM(sitemapXml.toString("utf8"), {
   contentType: "application/xml",
 }).window.document;
 assert.equal(

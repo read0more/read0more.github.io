@@ -106,7 +106,9 @@ English content...
 
 언어별 루트 레이아웃은 처음 내려오는 HTML부터 `lang="ko"` / `lang="en"`을 제공합니다. GitHub Pages의 공통 `404.html`은 브라우저 주소에 따라 안내 언어를 선택하며, JavaScript가 꺼져 있으면 영어 홈으로 돌아가는 안내 링크를 함께 제공합니다.
 
-[블로그](https://read0more.github.io/)는 사용자 Pages 사이트입니다. CI에서 `BASE_PATH`를 지정하지 않습니다. 루트 빌드는 `/blog/` 아래의 기존 페이지마다 새 주소로 즉시 이동하는 HTML을 만듭니다. 브라우저에서 JavaScript를 켜면 쿼리와 해시도 전달합니다. 새 사이트맵은 `/sitemap.xml`이며 `/robots.txt`에서 가리킵니다. 다른 프로젝트의 Pages 주소와 겹치는 글 이미지는 `public/media/` 아래에 둡니다.
+[블로그](https://read0more.github.io/)는 사용자 Pages 사이트입니다. CI에서 `BASE_PATH`를 지정하지 않습니다. 루트 빌드는 `/blog/` 아래의 기존 페이지마다 새 주소로 즉시 이동하는 HTML을 만듭니다. 브라우저에서 JavaScript를 켜면 쿼리와 해시도 전달합니다. 다른 프로젝트의 Pages 주소와 겹치는 글 이미지는 `public/media/` 아래에 둡니다.
+
+`/robots.txt`는 기본 사이트맵인 `/sitemap.xml`을 가리킵니다. [Search Console에서 파일명에 따른 처리 결과를 비교하기 위해](https://github.com/read0more/read0more.github.io/issues/66) 빌드할 때마다 같은 XML을 `/sitemap-blog.xml`에도 복사합니다. 두 파일의 내용이 다르면 빌드가 실패합니다.
 
 `npm run build`의 `postbuild`에서 페이지·언어별 인덱스·기존 주소 링크·초안 제외 산출물을 자동 검사합니다. 배포와 같은 조건은 `OMIT_DRAFTS=true BASE_PATH="" npm run build`로 확인할 수 있습니다.
 

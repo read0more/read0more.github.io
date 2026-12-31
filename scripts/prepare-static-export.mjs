@@ -1,9 +1,12 @@
-// GitHub Pages는 경로별 301을 지원하지 않는다. 실제로 내보낸 페이지만
-// 이전 주소와 연결해, 초안이나 존재하지 않는 주소는 그대로 404로 남긴다.
 import fs from "node:fs";
 import path from "node:path";
 import { JSDOM } from "jsdom";
 
+// Search Console에서 파일명만 바꿔 비교할 수 있게 Next.js가 만든 XML을 그대로 복사한다.
+fs.copyFileSync("out/sitemap.xml", "out/sitemap-blog.xml");
+
+// GitHub Pages는 경로별 301을 지원하지 않는다. 실제로 내보낸 페이지만
+// 이전 주소와 연결해, 초안이나 존재하지 않는 주소는 그대로 404로 남긴다.
 if (!process.env.BASE_PATH) {
   const home = new JSDOM(fs.readFileSync("out/index.html", "utf8")).window
     .document;
