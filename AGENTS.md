@@ -123,6 +123,8 @@ github-light·github-dark 이중 테마) → stringify`. **TOC는 `rehype-slug` 
 매개변수는 `src/lib/analytics.ts`에만 적는다. 페이지뷰·스크롤·외부 링크 클릭은 GA4의 향상된 측정이 수집하므로
 코드로 보내지 않는다. 직접 보내는 이벤트는 블로그 안 검색(`search`) 하나이고 `useSearchTracking.ts`가 입력이 1초
 멈췄을 때 보낸다. 태그 검색과 인덱스를 못 받은 검색은 결과 0건으로 잘못 집계되므로 보내지 않는다.
+검색창에는 이메일·전화번호도 들어올 수 있으므로 입력값을 그대로 보내지 않는다. 검색어 전체가
+`src/lib/search-keywords.ts`에 등록된 키워드와 같을 때만 `search_term`을 넣고, 아니면 결과 수만 보낸다.
 
 **공유 썸네일(오픈그래프)**도 빌드 타임에 만든다. `src/app/og/[language]/[file]/route.tsx`가 `next/og`의
 `ImageResponse`로 공개 글마다 `/og/<언어>/<slug>.png`(1200×630)와 언어별 기본 카드 `index.png`를 정적 파일로

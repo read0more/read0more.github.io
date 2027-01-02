@@ -11,6 +11,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { DesktopSearch } from "@/components/search/DesktopSearch";
 import { useSearch } from "@/components/search/useSearch";
+import { trackSearch } from "@/lib/analytics";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
@@ -134,12 +135,12 @@ function setupTracking() {
 }
 const searchIndex = () =>
   Response.json([
-    { slug: "a", title: "A", categories: ["CSS"], text: "컨테이너" },
+    { slug: "a", title: "A", categories: ["CSS"], text: "CSS 컨테이너" },
   ]);
 
 test("글 검색어는 결과가 나오고 1초 동안 그대로일 때 결과 수와 함께 GA4로 한 번 보낸다", async () => {
   const { gtag, pass, type, receiveIndex } = setupTracking();
-  type("컨테이너 ");
+  type("CSS ");
   await pass(3000);
   expect(gtag).not.toHaveBeenCalled(); // 인덱스를 기다리는 동안
   await receiveIndex(searchIndex());
@@ -149,14 +150,14 @@ test("글 검색어는 결과가 나오고 1초 동안 그대로일 때 결과 �
   await pass(1);
   await pass(3000);
   expect(gtag.mock.calls).toEqual([
-    ["event", "search", { search_term: "컨테이너", results_count: 1 }],
+    ["event", "search", { search_term: "css", results_count: 1 }],
   ]);
 });
 
 test("입력 중이던 검색어와 태그 검색은 GA4로 보내지 않는다", async () => {
   const { gtag, pass, type, receiveIndex } = setupTracking();
   await receiveIndex(searchIndex());
-  for (const query of ["컨테이너", "#컨테이너"]) {
+  for (const query of ["CSS", "#CSS"]) {
     type(query);
     await pass(120);
     await pass(500);
@@ -178,4 +179,28 @@ test("검색 인덱스를 받지 못하면 GA4에 결과 0건으로 보내지 �
   await pass(120);
   await pass(3000);
   expect(gtag).not.toHaveBeenCalled();
+});
+
+test.each([
+  "reader@example.com",
+  "010-1234-5678",
+  "react 010-1234-5678",
+  "홍길동",
+])("등록하지 않은 검색어 %s는 글자 없이 결과 수만 GA4로 보낸다", (term) => {
+  const gtag = vi.fn();
+  vi.stubGlobal("gtag", gtag);
+  trackSearch(term, 0);
+  expect(gtag.mock.calls).toStrictEqual([
+    ["event", "search", { results_count: 0 }],
+  ]);
+});
+
+test("등록한 키워드는 대소문자와 띄어쓰기가 달라도 같은 값으로 GA4에 보낸다", () => {
+  const gtag = vi.fn();
+  vi.stubGlobal("gtag", gtag);
+  for (const term of ["React Query", "reactquery"]) trackSearch(term, 2);
+  expect(gtag.mock.calls.map(([, , params]) => params)).toStrictEqual([
+    { search_term: "reactquery", results_count: 2 },
+    { search_term: "reactquery", results_count: 2 },
+  ]);
 });

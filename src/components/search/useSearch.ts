@@ -18,7 +18,7 @@ const NOT_SEARCHED: Searched = { term: "", results: [] };
  * 클라이언트 검색 훅.
  * - search-index.json 을 처음 검색이 활성화될 때 lazy fetch(basePath prefix).
  * - query 입력을 디바운스(120ms)해 결과를 계산한다.
- * - 다 친 검색어는 useSearchTracking 이 GA4 로 보낸다.
+ * - 다 친 검색은 useSearchTracking 이 GA4 로 집계한다.
  *
  * (현재는 빌드타임 JSON 인덱스 기반. Pagefind 전환은 후속 과제.)
  */
